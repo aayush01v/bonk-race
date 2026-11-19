@@ -9,7 +9,7 @@ const WebSocket = require('ws');
 const Sim = require('./bonk/sim.js');
 const { performance } = require('perf_hooks');
 
-const PORT = 8132, URL = `ws://localhost:${PORT}/ws`;
+const PORT = 8132, URL = `ws://127.0.0.1:${PORT}/ws`;
 let failures = 0;
 const ok = (c, l) => { console.log((c ? '  PASS  ' : '  FAIL  ') + l); if (!c) failures++; };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -74,7 +74,7 @@ async function main() {
   const srv = spawn('node', ['mp-server.js'], { cwd: __dirname, env: { ...process.env, PORT: String(PORT) }, stdio: ['ignore', 'pipe', 'pipe'] });
   let out = ''; srv.stdout.on('data', d => out += d); srv.stderr.on('data', d => out += d);
   let up = false;
-  for (let i = 0; i < 60 && !up; i++) { try { up = (await fetch(`http://localhost:${PORT}/api/rooms`)).ok; } catch (_) { await sleep(100); } }
+  for (let i = 0; i < 60 && !up; i++) { try { up = (await fetch(`http://127.0.0.1:${PORT}/api/rooms`)).ok; } catch (_) { await sleep(100); } }
   if (!up) { console.log(out); console.error('server never came up'); srv.kill(); process.exit(1); }
 
   const H = 0.6;

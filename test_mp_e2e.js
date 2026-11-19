@@ -5,7 +5,7 @@ const { spawn } = require('child_process');
 const WebSocket = require('ws');
 
 const PORT = 8131;
-const URL = `ws://localhost:${PORT}/ws`;
+const URL = `ws://127.0.0.1:${PORT}/ws`;
 
 let failures = 0;
 function ok(cond, label) {
@@ -71,7 +71,7 @@ async function main() {
   let up = false;
   for (let i = 0; i < 50 && !up; i++) {
     try {
-      const res = await fetch(`http://localhost:${PORT}/api/rooms`);
+      const res = await fetch(`http://127.0.0.1:${PORT}/api/rooms`);
       up = res.ok;
     } catch (_) { await sleep(100); }
   }

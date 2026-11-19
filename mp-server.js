@@ -511,7 +511,7 @@ const httpServer = http.createServer((req, res) => {
 /* ═══════════════════════════════════════════════════════════════════════
    WEBSOCKET SERVER
    ═══════════════════════════════════════════════════════════════════════ */
-const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+const wss = new WebSocketServer({ server: httpServer, path: '/ws', maxPayload: 4096 });
 
 wss.on('connection', (ws) => {
   const client = {
@@ -540,7 +540,7 @@ wss.on('connection', (ws) => {
 
       /* ── create room ── */
       case 'create':
-        if (client.roomCode) break; // already in a room
+        if (client.roomCode) { ws.send(JSON.stringify({ type: 'error', msg: 'Already in a room.' })); break; }
         if (rooms.size >= MAX_ROOMS) {
           ws.send(JSON.stringify({ type: 'error', msg: 'Server is full, try again later.' }));
           break;
@@ -551,7 +551,7 @@ wss.on('connection', (ws) => {
 
       /* ── join room ── */
       case 'join': {
-        if (client.roomCode) break;
+        if (client.roomCode) { ws.send(JSON.stringify({ type: 'error', msg: 'Already in a room.' })); break; }
         const code = String(msg.code || '').toUpperCase().trim();
         const r = rooms.get(code);
         if (!r) { ws.send(JSON.stringify({ type: 'error', msg: `Room "${code}" not found.` })); break; }
